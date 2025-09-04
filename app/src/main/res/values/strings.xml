@@ -1,0 +1,5 @@
+<resources>
+    <string name="app_name">AntenaX</string>
+    <string name="foreground_service_title">Antena X</string>
+    <string name="foreground_service_text">Monitorando beacons por perto...</string>
+</resources>

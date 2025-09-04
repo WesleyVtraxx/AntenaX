@@ -1,0 +1,70 @@
+apply plugin: "com.android.application"
+apply plugin: "org.jetbrains.kotlin.android"
+apply plugin: "com.facebook.react"
+
+react { /* ... como está ... */ }
+
+def enableProguardInReleaseBuilds = false
+def jscFlavor = 'org.webkit:android-jsc:+'
+
+android {
+    ndkVersion rootProject.ext.ndkVersion
+    buildToolsVersion rootProject.ext.buildToolsVersion
+    compileSdk rootProject.ext.compileSdkVersion
+
+    namespace "com.antenax"
+    defaultConfig {
+        applicationId "com.antenax"
+        minSdkVersion rootProject.ext.minSdkVersion
+        targetSdkVersion rootProject.ext.targetSdkVersion
+        versionCode 1
+        versionName "1.0"
+    }
+    signingConfigs {
+        debug {
+            storeFile file('debug.keystore')
+            storePassword 'android'
+            keyAlias 'androiddebugkey'
+            keyPassword 'android'
+        }
+    }
+    buildTypes {
+        debug { signingConfig signingConfigs.debug }
+        release {
+            signingConfig signingConfigs.debug
+            minifyEnabled enableProguardInReleaseBuilds
+            proguardFiles getDefaultProguardFile("proguard-android.txt"), "proguard-rules.pro"
+        }
+    }
+}
+
+/** ✅ Adicione este bloco de repositórios dentro do módulo app */
+repositories {
+    flatDir {
+        dirs 'libs'              // aponta para android/app/libs
+        // se preferir guardar fora, use: dirs "$rootDir/libs"
+    }
+}
+
+dependencies {
+    implementation("com.facebook.react:react-android")
+    implementation("com.squareup.okhttp3:okhttp:4.12.0") 
+    /** ✅ Maneira 1 (mais à prova de erro): */
+    //implementation files('libs/minew-sdk.aar')
+    // Se o arquivo tiver outro nome, troque aqui:
+    implementation files('libs/MTBeaconPlus.aar')
+
+    /** Maneira 2 (alternativa): 
+     * Se preferir nomear pelo artifact name (precisa bater com o nome do arquivo!)
+     * implementation(name: "minew-sdk", ext: "aar")
+     */
+
+    if (hermesEnabled.toBoolean()) {
+        implementation("com.facebook.react:hermes-android")
+    } else {
+        implementation jscFlavor
+    }
+}
+
+apply from: file("../../node_modules/@react-native-community/cli-platform-android/native_modules.gradle"); 
+applyNativeModulesAppBuildGradle(project)
